@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Momente A2.2 – Lektion 14: Interaktiver Test</title>
+  <style>
+    :root {
+      --primary: #8c4a27;
+      --accent: #d9823b;
+      --accent-light: #fdf3eb;
+      --bg: #faf8f6;
+      --card: #ffffff;
+      --text: #24292e;
+      --muted: #586069;
+      --border: #e1e4e8;
+      --success: #1b7a43;
+      --success-bg: #e6f6ec;
+      --error: #c92a2a;
+      --error-bg: #fff5f5;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 60px;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      padding: 28px 32px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(140, 74, 39, 0.18);
+    }
+
+    header .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.75rem;
+    }
+
+    header p {
+      margin: 0;
+      opacity: 0.94;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px 28px;
+      margin-bottom: 22px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--accent-light);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+
+    .points-pill {
+      background: var(--accent-light);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .instruction {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 0;
+      margin-bottom: 16px;
+    }
+
+    /* Word Bank */
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--accent-light);
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      border: 1px dashed var(--accent);
+    }
+
+    .word-chip {
+      background: white;
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .word-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .word-chip.used {
+      text-decoration: line-through;
+      opacity: 0.5;
+      background: #e4e7eb;
+    }
+
+    /* Inputs */
+    input[type="text"], select {
+      border: 1.5px solid #cbd2d9;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(217, 130, 59, 0.18);
+    }
+
+    .cloze-input {
+      width: 145px;
+      margin: 2px 3px;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .adj-input {
+      width: 48px;
+      padding: 2px 4px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .correct {
+      border-color: var(--success) !important;
+      background-color: var(--success-bg) !important;
+      color: var(--success) !important;
+      font-weight: 600;
+    }
+
+    .incorrect {
+      border-color: var(--error) !important;
+      background-color: var(--error-bg) !important;
+      color: var(--error) !important;
+    }
+
+    .correction-hint {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--success);
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    /* Odd one out */
+    .odd-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .odd-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      background: #fafbfc;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .odd-label {
+      font-weight: 700;
+      color: var(--primary);
+      min-width: 24px;
+    }
+
+    .odd-btn {
+      padding: 6px 14px;
+      border: 1.5px solid #cbd2d9;
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: all 0.15s;
+    }
+
+    .odd-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .odd-btn.selected {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      text-decoration: line-through;
+    }
+
+    .odd-btn.eval-correct {
+      background: var(--success) !important;
+      border-color: var(--success) !important;
+      color: white !important;
+    }
+
+    .odd-btn.eval-wrong {
+      background: var(--error) !important;
+      border-color: var(--error) !important;
+      color: white !important;
+    }
+
+    /* Question lists */
+    .q-item {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f0f2f5;
+    }
+
+    .q-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .house-diagram {
+      background: var(--accent-light);
+      border: 1px solid #ecc9ad;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+    }
+
+    .house-diagram table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+    }
+
+    .house-diagram td {
+      border: 1px solid #d9b08c;
+      padding: 8px;
+      background: white;
+      width: 33.3%;
+    }
+
+    .house-diagram td.me {
+      background: #ffe8d6;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Controls & Scoreboard */
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button.btn-primary:hover {
+      background: #6e391d;
+    }
+
+    button.btn-secondary {
+      background: white;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button.btn-secondary:hover {
+      background: var(--accent-light);
+    }
+
+    #result-banner {
+      display: none;
+      margin-top: 22px;
+      padding: 20px 24px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 2px solid var(--primary);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    #result-banner h3 {
+      margin: 0 0 6px;
+      color: var(--primary);
+      font-size: 1.3rem;
+    }
+
+    @media (max-width: 600px) {
+      .card { padding: 18px 16px; }
+      header { padding: 22px 20px; }
+      .cloze-input { width: 125px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Momente A2.2 • Modul 5 • Lektion 14</div>
+      <h1>Moment, ich helfe Ihnen.</h1>
+      <p>Interaktiver Lernfortschrittstest: Rund ums Haus, Adjektivdeklination nach definitem Artikel &amp; Hilfe anbieten</p>
+    </header>
+
+    <!-- TEIL 1: WORTSCHATZ LÜCKENTEXT -->
+    <section class="card" id="teil-1">
+      <div class="section-header">
+        <h2>Teil 1: Wortschatz – Einzug in die Lindenstraße</h2>
+        <span class="points-pill">10 Punkte</span>
+      </div>
+      <p class="instruction">
+        Lesen Sie die Geschichte über Samiras neue Wohnung und ergänzen Sie die Wörter aus dem Kasten.
+        <em>(Tipp: Klicken Sie auf ein Wort im Kasten, um es als benutzt zu markieren.)</em>
+      </p>
+
+      <div class="word-bank">
+        <span class="word-chip" onclick="toggleChip(this)">Aufzug</span>
+        <span class="word-chip" onclick="toggleChip(this)">Briefkasten</span>
+        <span class="word-chip" onclick="toggleChip(this)">Dach</span>
+        <span class="word-chip" onclick="toggleChip(this)">Eingang</span>
+        <span class="word-chip" onclick="toggleChip(this)">Fahrradkeller</span>
+        <span class="word-chip" onclick="toggleChip(this)">Garage</span>
+        <span class="word-chip" onclick="toggleChip(this)">Hausnummer</span>
+        <span class="word-chip" onclick="toggleChip(this)">Hof</span>
+        <span class="word-chip" onclick="toggleChip(this)">Mülltonnen</span>
+        <span class="word-chip" onclick="toggleChip(this)">Treppenhaus</span>
+      </div>
+
+      <p style="line-height: 2.2;">
+        Seit letzter Woche wohnt Samira in der Lindenstraße, 
+        (1) <input type="text" class="cloze-input" data-answer="Hausnummer" placeholder="..." /> 28. Direkt neben dem 
+        (2) <input type="text" class="cloze-input" data-answer="Eingang" placeholder="..." /> hängen alle Briefkästen. Samira hat schon ihr Namensschild auf ihren 
+        (3) <input type="text" class="cloze-input" data-answer="Briefkasten" placeholder="..." /> geklebt.
+        <br /><br />
+        Ihre neue Wohnung liegt ganz oben im vierten Stock, direkt unter dem 
+        (4) <input type="text" class="cloze-input" data-answer="Dach" placeholder="..." />. Zum Glück gibt es im Haus einen modernen 
+        (5) <input type="text" class="cloze-input" data-answer="Aufzug" placeholder="..." />, sodass sie schwere Einkaufstaschen nicht tragen muss. Trotzdem trifft sie ihre Nachbarn oft im 
+        (6) <input type="text" class="cloze-input" data-answer="Treppenhaus" placeholder="..." /> und plaudert kurz mit ihnen.
+        <br /><br />
+        Ein Auto hat Samira nicht, deshalb braucht sie keine 
+        (7) <input type="text" class="cloze-input" data-answer="Garage" placeholder="..." />. Ihr E-Bike stellt sie jeden Abend sicher in den 
+        (8) <input type="text" class="cloze-input" data-answer="Fahrradkeller" placeholder="..." />. Hinter dem Haus gibt es einen ruhigen 
+        (9) <input type="text" class="cloze-input" data-answer="Hof" placeholder="..." /> mit vielen Bäumen und Blumen. Dort stehen in einer kleinen Ecke auch die 
+        (10) <input type="text" class="cloze-input" data-answer="Mülltonnen" placeholder="..." /> für Papier, Bio und Restmüll.
+      </p>
+    </section>
+
+    <!-- TEIL 2: WAS PASST NICHT? -->
+    <section class="card" id="teil-2">
+      <div class="section-header">
+        <h2>Teil 2: Wortschatz – Was passt nicht?</h2>
+        <span class="points-pill">4 Punkte</span>
+      </div>
+      <p class="instruction">Klicken Sie in jeder Zeile auf das Wort, das <strong>nicht</strong> zu den anderen passt.</p>
+
+      <div class="odd-grid">
+        <div class="odd-row" data-answer="das Besteck">
+          <span class="odd-label">a)</span>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">das Stockwerk</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">das Besteck</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">das Dach</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">das Treppenhaus</button>
+        </div>
+        <div class="odd-row" data-answer="der Vorgarten">
+          <span class="odd-label">b)</span>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">hilfsbereit</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">unordentlich</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">der Vorgarten</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">freundlich</button>
+        </div>
+        <div class="odd-row" data-answer="die Mülltonne">
+          <span class="odd-label">c)</span>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">einziehen</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">umziehen</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">schimpfen</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">die Mülltonne</button>
+        </div>
+        <div class="odd-row" data-answer="der Löffel">
+          <span class="odd-label">d)</span>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">die Wohnungstür</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">der Briefkasten</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">der Löffel</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">die Hausnummer</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEIL 3: GRAMMATIK ADJEKTIVDEKLINATION -->
+    <section class="card" id="teil-3">
+      <div class="section-header">
+        <h2>Teil 3: Grammatik – Adjektivdeklination nach definitem Artikel</h2>
+        <span class="points-pill">10 Punkte</span>
+      </div>
+      <p class="instruction">
+        Ergänzen Sie die richtige Adjektivendung: <strong>-e</strong> oder <strong>-en</strong>.
+      </p>
+
+      <div class="q-item">
+        1. Der neu<input type="text" class="adj-input" data-answer="e" maxlength="2" /> Nachbar im Erdgeschoss spielt oft laut Musik, aber die ander<input type="text" class="adj-input" data-answer="en" maxlength="2" /> Bewohner sind sehr ruhig.
+      </div>
+
+      <div class="q-item">
+        2. Kennst du schon den jung<input type="text" class="adj-input" data-answer="en" maxlength="2" /> Studenten aus Schottland und die nett<input type="text" class="adj-input" data-answer="e" maxlength="2" /> Studentin aus Spanien?
+      </div>
+
+      <div class="q-item">
+        3. Das groß<input type="text" class="adj-input" data-answer="e" maxlength="2" /> Kräuterbeet im Vorgarten gefällt mir besser als das klein<input type="text" class="adj-input" data-answer="e" maxlength="2" /> Beet hinter dem Haus.
+      </div>
+
+      <div class="q-item">
+        4. Frau Martens spricht oft mit dem alt<input type="text" class="adj-input" data-answer="en" maxlength="2" /> Herrn Szabó und hilft der freundlich<input type="text" class="adj-input" data-answer="en" maxlength="2" /> Nachbarin aus dem zweiten Stock.
+      </div>
+
+      <div class="q-item">
+        5. Wir stellen unsere Fahrräder in den trocken<input type="text" class="adj-input" data-answer="en" maxlength="2" /> Keller, weil in der voll<input type="text" class="adj-input" data-answer="en" maxlength="2" /> Garage kein Platz mehr ist.
+      </div>
+    </section>
+
+    <!-- TEIL 4: POSITION BESCHREIBEN & KOMMUNIKATION -->
+    <section class="card" id="teil-4">
+      <div class="section-header">
+        <h2>Teil 4: Kommunikation – Nachbarn beschreiben &amp; Hilfe anbieten</h2>
+        <span class="points-pill">8 Punkte</span>
+      </div>
+      <p class="instruction">
+        Sehen Sie den Hausplan an und wählen Sie für die Sätze 1–3 die passende Position. Wählen Sie danach für 4–8 die passende Reaktion im Gespräch.
+      </p>
+
+      <div class="house-diagram">
+        <table>
+          <tr>
+            <td><em>(leer)</em></td>
+            <td><strong>Familie Weber</strong></td>
+            <td><em>(leer)</em></td>
+          </tr>
+          <tr>
+            <td><strong>Lukas &amp; Ben</strong></td>
+            <td class="me">WIR (Samira &amp; Tom)</td>
+            <td><strong>Frau Özdemir</strong></td>
+          </tr>
+          <tr>
+            <td><em>(leer)</em></td>
+            <td><strong>Herr Novak</strong></td>
+            <td><em>(leer)</em></td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="q-item">
+        1. 
+        <select class="comm-select" data-answer="Über uns">
+          <option value="">-- Position wählen --</option>
+          <option value="Über uns">Über uns</option>
+          <option value="Unter uns">Unter uns</option>
+          <option value="Links neben uns">Links neben uns</option>
+          <option value="Rechts neben uns">Rechts neben uns</option>
+        </select>
+        wohnt Familie Weber mit zwei Kindern.
+      </div>
+
+      <div class="q-item">
+        2. 
+        <select class="comm-select" data-answer="Links neben uns">
+          <option value="">-- Position wählen --</option>
+          <option value="Über uns">Über uns</option>
+          <option value="Unter uns">Unter uns</option>
+          <option value="Links neben uns">Links neben uns</option>
+          <option value="Rechts neben uns">Rechts neben uns</option>
+        </select>
+        wohnen Lukas und Ben in einer WG.
+      </div>
+
+      <div class="q-item">
+        3. 
+        <select class="comm-select" data-answer="Unter uns">
+          <option value="">-- Position wählen --</option>
+          <option value="Über uns">Über uns</option>
+          <option value="Unter uns">Unter uns</option>
+          <option value="Links neben uns">Links neben uns</option>
+          <option value="Rechts neben uns">Rechts neben uns</option>
+        </select>
+        wohnt Herr Novak im Erdgeschoss.
+      </div>
+
+      <hr style="border: 0; border-top: 1px dashed var(--border); margin: 18px 0;" />
+
+      <div class="q-item">
+        4. <strong>Sie sehen eine ältere Nachbarin mit drei schweren Einkaufstaschen. Sie bieten Hilfe an:</strong><br />
+        <select class="comm-select" data-answer="a">
+          <option value="">-- Bitte wählen --</option>
+          <option value="a">Moment, ich helfe Ihnen. Soll ich die Taschen für Sie rauftragen?</option>
+          <option value="b">Ich schaffe das schon, aber vielen Dank!</option>
+          <option value="c">Das ist sehr freundlich von Ihnen!</option>
+        </select>
+      </div>
+
+      <div class="q-item">
+        5. <strong>Ihr Nachbar sagt: „Soll ich den Müll für Sie runterbringen?“ Sie nehmen die Hilfe dankbar an:</strong><br />
+        <select class="comm-select" data-answer="b">
+          <option value="">-- Bitte wählen --</option>
+          <option value="a">Lassen Sie mich das machen!</option>
+          <option value="b">Oh, gern! Das ist wirklich sehr nett von Ihnen.</option>
+          <option value="c">Danke, das geht schon!</option>
+        </select>
+      </div>
+
+      <div class="q-item">
+        6. <strong>Eine Nachbarin möchte Ihnen bei einer leichten Kiste helfen, aber Sie brauchen keine Hilfe. Sie lehnen höflich ab:</strong><br />
+        <select class="comm-select" data-answer="c">
+          <option value="">-- Bitte wählen --</option>
+          <option value="a">Besten Dank für Ihre Hilfe!</option>
+          <option value="b">Soll ich das vielleicht für Sie machen?</option>
+          <option value="c">Ich schaffe das schon. Aber vielen Dank!</option>
+        </select>
+      </div>
+
+      <div class="q-item">
+        7. <strong>Ihr Nachbar lehnt Ihre Hilfe erst ab („Danke, das geht schon!“), aber die Kiste ist wirklich extrem schwer. Sie bestehen freundlich darauf:</strong><br />
+        <select class="comm-select" data-answer="a">
+          <option value="">-- Bitte wählen --</option>
+          <option value="a">Kommen Sie, lassen Sie mich das machen! Ich helfe Ihnen wirklich gern.</option>
+          <option value="b">Links neben uns wohnt der nette Musiker.</option>
+          <option value="c">Ich schaffe das schon, danke.</option>
+        </select>
+      </div>
+
+      <div class="q-item">
+        8. <strong>Nach dem Umzug bedanken Sie sich bei Ihrem Nachbarn:</strong><br />
+        <select class="comm-select" data-answer="b">
+          <option value="">-- Bitte wählen --</option>
+          <option value="a">Soll ich das für Sie machen?</option>
+          <option value="b">Vielen Dank für deine Hilfe! Das war wirklich sehr lieb von dir.</option>
+          <option value="c">Danke, das geht schon!</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="controls">
+      <button type="button" class="btn-primary" onclick="evaluateTest()">Test auswerten</button>
+      <button type="button" class="btn-secondary" onclick="resetTest()">Neu starten</button>
+    </div>
+
+    <div id="result-banner">
+      <h3 id="score-title"></h3>
+      <p id="score-feedback" style="margin: 0;"></p>
+    </div>
+  </div>
+
+  <script>
+    function toggleChip(chip) {
+      chip.classList.toggle("used");
+    }
+
+    function selectOdd(btn) {
+      const row = btn.parentElement;
+      row.querySelectorAll(".odd-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+    }
+
+    function normalizeText(str) {
+      return str.trim().replace(/\s+/g, " ");
+    }
+
+    function clearHints() {
+      document.querySelectorAll(".correction-hint").forEach(el => el.remove());
+    }
+
+    function addHint(targetEl, correctText) {
+      const hint = document.createElement("span");
+      hint.className = "correction-hint";
+      hint.textContent = "✓ " + correctText;
+      targetEl.insertAdjacentElement("afterend", hint);
+    }
+
+    function evaluateTest() {
+      clearHints();
+      let score = 0;
+      const total = 32;
+
+      // 1. Cloze test (10 pts)
+      document.querySelectorAll(".cloze-input").forEach(input => {
+        const expected = input.dataset.answer;
+        const actual = normalizeText(input.value);
+        input.classList.remove("correct", "incorrect");
+        if (actual.toLowerCase() === expected.toLowerCase()) {
+          input.classList.add("correct");
+          score++;
+        } else {
+          input.classList.add("incorrect");
+          addHint(input, expected);
+        }
+      });
+
+      // 2. Odd one out (4 pts)
+      document.querySelectorAll(".odd-row").forEach(row => {
+        const expected = row.dataset.answer;
+        const selectedBtn = row.querySelector(".odd-btn.selected");
+        row.querySelectorAll(".odd-btn").forEach(b => b.classList.remove("eval-correct", "eval-wrong"));
+
+        if (selectedBtn && selectedBtn.textContent.trim() === expected) {
+          selectedBtn.classList.add("eval-correct");
+          score++;
+        } else {
+          if (selectedBtn) selectedBtn.classList.add("eval-wrong");
+          row.querySelectorAll(".odd-btn").forEach(b => {
+            if (b.textContent.trim() === expected) b.classList.add("eval-correct");
+          });
+        }
+      });
+
+      // 3. Adjective endings (10 pts)
+      document.querySelectorAll(".adj-input").forEach(input => {
+        const expected = input.dataset.answer;
+        const actual = normalizeText(input.value).toLowerCase();
+        input.classList.remove("correct", "incorrect");
+        if (actual === expected.toLowerCase()) {
+          input.classList.add("correct");
+          score++;
+        } else {
+          input.classList.add("incorrect");
+          addHint(input, "-" + expected);
+        }
+      });
+
+      // 4. Communication & Locations (8 pts)
+      document.querySelectorAll(".comm-select").forEach(sel => {
+        const expected = sel.dataset.answer;
+        sel.classList.remove("correct", "incorrect");
+        if (sel.value === expected) {
+          sel.classList.add("correct");
+          score++;
+        } else {
+          sel.classList.add("incorrect");
+          const rightOption = sel.querySelector(`option[value="${expected}"]`).textContent;
+          addHint(sel, rightOption);
+        }
+      });
+
+      // Display summary
+      const banner = document.getElementById("result-banner");
+      const title = document.getElementById("score-title");
+      const feedback = document.getElementById("score-feedback");
+      const pct = Math.round((score / total) * 100);
+
+      banner.style.display = "block";
+      title.textContent = `Ergebnis: ${score} von ${total} Punkten (${pct} %)`;
+
+      if (pct >= 85) {
+        feedback.textContent = "Super gemacht! Du beherrschst den Wortschatz rund ums Haus und die Adjektivdeklination nach dem bestimmten Artikel sehr sicher.";
+      } else if (pct >= 60) {
+        feedback.textContent = "Gutes Ergebnis! Schau dir die markierten Endungen (-e oder -en) noch einmal genau an.";
+      } else {
+        feedback.textContent = "Weiter so! Wiederhole noch einmal die Tabelle zur Adjektivdeklination (Nominativ, Akkusativ, Dativ) und versuche es erneut.";
+      }
+
+      banner.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function resetTest() {
+      clearHints();
+      document.querySelectorAll("input[type='text']").forEach(i => {
+        i.value = "";
+        i.classList.remove("correct", "incorrect");
+      });
+      document.querySelectorAll("select").forEach(s => {
+        s.value = "";
+        s.classList.remove("correct", "incorrect");
+      });
+      document.querySelectorAll(".odd-btn").forEach(b => {
+        b.classList.remove("selected", "eval-correct", "eval-wrong");
+      });
+      document.querySelectorAll(".word-chip").forEach(c => c.classList.remove("used"));
+      document.getElementById("result-banner").style.display = "none";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
