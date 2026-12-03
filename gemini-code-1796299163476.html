@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Momente A2.2 – Lektion 13: Interaktiver Test</title>
+  <style>
+    :root {
+      --primary: #1b4965;
+      --accent: #3d7ea6;
+      --accent-light: #e8f1f5;
+      --bg: #f4f7f9;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #52606d;
+      --border: #d9e2ec;
+      --success: #1b7a43;
+      --success-bg: #e6f6ec;
+      --error: #c92a2a;
+      --error-bg: #fff5f5;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 60px;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      padding: 28px 32px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(27, 73, 101, 0.15);
+    }
+
+    header .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.75rem;
+    }
+
+    header p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px 28px;
+      margin-bottom: 22px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--accent-light);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+
+    .points-pill {
+      background: var(--accent-light);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .instruction {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 0;
+      margin-bottom: 16px;
+    }
+
+    /* Word Bank */
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--accent-light);
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      border: 1px dashed var(--accent);
+    }
+
+    .word-chip {
+      background: white;
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .word-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .word-chip.used {
+      text-decoration: line-through;
+      opacity: 0.5;
+      background: #e4e7eb;
+    }
+
+    /* Inputs */
+    input[type="text"], select {
+      border: 1.5px solid #bcccdc;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(61, 126, 166, 0.15);
+    }
+
+    .cloze-input {
+      width: 135px;
+      margin: 2px 3px;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .pronoun-input {
+      width: 115px;
+      margin: 0 4px;
+      text-align: center;
+    }
+
+    .sentence-input {
+      width: 100%;
+      margin-top: 6px;
+      padding: 8px 10px;
+    }
+
+    .correct {
+      border-color: var(--success) !important;
+      background-color: var(--success-bg) !important;
+      color: var(--success) !important;
+      font-weight: 600;
+    }
+
+    .incorrect {
+      border-color: var(--error) !important;
+      background-color: var(--error-bg) !important;
+      color: var(--error) !important;
+    }
+
+    .correction-hint {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--success);
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    /* Odd one out */
+    .odd-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .odd-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .odd-label {
+      font-weight: 700;
+      color: var(--primary);
+      min-width: 24px;
+    }
+
+    .odd-btn {
+      padding: 6px 14px;
+      border: 1.5px solid #cbd2d9;
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: all 0.15s;
+    }
+
+    .odd-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .odd-btn.selected {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      text-decoration: line-through;
+    }
+
+    .odd-btn.eval-correct {
+      background: var(--success) !important;
+      border-color: var(--success) !important;
+      color: white !important;
+    }
+
+    .odd-btn.eval-wrong {
+      background: var(--error) !important;
+      border-color: var(--error) !important;
+      color: white !important;
+    }
+
+    /* Question lists */
+    .q-item {
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f0f4f8;
+    }
+
+    .q-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    /* Controls & Scoreboard */
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button.btn-primary:hover {
+      background: #13364b;
+    }
+
+    button.btn-secondary {
+      background: white;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button.btn-secondary:hover {
+      background: var(--accent-light);
+    }
+
+    #result-banner {
+      display: none;
+      margin-top: 22px;
+      padding: 20px 24px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 2px solid var(--primary);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    #result-banner h3 {
+      margin: 0 0 6px;
+      color: var(--primary);
+      font-size: 1.3rem;
+    }
+
+    @media (max-width: 600px) {
+      .card { padding: 18px 16px; }
+      header { padding: 22px 20px; }
+      .cloze-input { width: 115px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Momente A2.2 • Modul 5 • Lektion 13</div>
+      <h1>Schön, dass du da bist!</h1>
+      <p>Interaktiver Lernfortschrittstest: Wortschatz, Grammatik (Verben mit Dativ &amp; Akkusativ) und Kommunikation</p>
+    </header>
+
+    <!-- TEIL 1: WORTSCHATZ LÜCKENTEXT -->
+    <section class="card" id="teil-1">
+      <div class="section-header">
+        <h2>Teil 1: Wortschatz – Ein Abendessen bei Freunden</h2>
+        <span class="points-pill">12 Punkte</span>
+      </div>
+      <p class="instruction">
+        Lesen Sie die Geschichte und ergänzen Sie die passenden Wörter aus dem Kasten. 
+        <em>(Tipp: Klicken Sie auf ein Wort im Kasten, um es als benutzt zu markieren.)</em>
+      </p>
+
+      <div class="word-bank" id="word-bank">
+        <span class="word-chip" onclick="toggleChip(this)">Abschied</span>
+        <span class="word-chip" onclick="toggleChip(this)">Allergie</span>
+        <span class="word-chip" onclick="toggleChip(this)">Besteck</span>
+        <span class="word-chip" onclick="toggleChip(this)">Einladung</span>
+        <span class="word-chip" onclick="toggleChip(this)">Gastgeschenk</span>
+        <span class="word-chip" onclick="toggleChip(this)">Karaffe</span>
+        <span class="word-chip" onclick="toggleChip(this)">Löffel</span>
+        <span class="word-chip" onclick="toggleChip(this)">Nachricht</span>
+        <span class="word-chip" onclick="toggleChip(this)">Pfeffer</span>
+        <span class="word-chip" onclick="toggleChip(this)">Rezept</span>
+        <span class="word-chip" onclick="toggleChip(this)">scharf</span>
+        <span class="word-chip" onclick="toggleChip(this)">Schüssel</span>
+      </div>
+
+      <p style="line-height: 2.2;">
+        Am Freitagabend hat Clara ihre Kollegen Jonas und Sofie zum Essen eingeladen. Jonas freut sich sehr über die 
+        (1) <input type="text" class="cloze-input" data-answer="Einladung" placeholder="..." /> und kommt pünktlich um 19:00 Uhr. Als 
+        (2) <input type="text" class="cloze-input" data-answer="Gastgeschenk" placeholder="..." /> bringt er einen großen Blumenstrauß und eine Flasche Apfelsaft mit. 
+        Sofie hat leider noch einen späten Termin und schickt nur eine kurze 
+        (3) <input type="text" class="cloze-input" data-answer="Nachricht" placeholder="..." />: Sie kommt erst zum Dessert.
+        <br /><br />
+        In der Küche deckt Jonas zusammen mit Clara den Tisch: Er legt das 
+        (4) <input type="text" class="cloze-input" data-answer="Besteck" placeholder="..." /> neben die Teller und stellt eine große 
+        (5) <input type="text" class="cloze-input" data-answer="Karaffe" placeholder="..." /> mit frischem Leitungswasser in die Mitte. 
+        Clara hat eine indische Linsensuppe gekocht. Sie fragt Jonas vorsichtig: „Hast du eine 
+        (6) <input type="text" class="cloze-input" data-answer="Allergie" placeholder="..." /> gegen Nüsse oder bestimmte Gewürze?“ Jonas schüttelt den Kopf und nimmt seinen 
+        (7) <input type="text" class="cloze-input" data-answer="Löffel" placeholder="..." />. Er probiert die Suppe: „Mmh, sie ist zwar ein bisschen 
+        (8) <input type="text" class="cloze-input" data-answer="scharf" placeholder="..." />, aber wirklich super lecker! Vielleicht fehlt nur noch ein wenig Salz und 
+        (9) <input type="text" class="cloze-input" data-answer="Pfeffer" placeholder="..." />.“
+        <br /><br />
+        Kurz danach klingelt es an der Tür: Sofie ist endlich da! Sie hat eine riesige 
+        (10) <input type="text" class="cloze-input" data-answer="Schüssel" placeholder="..." /> mit selbst gemachtem Tiramisu dabei. Alle essen zusammen und lachen viel. Beim 
+        (11) <input type="text" class="cloze-input" data-answer="Abschied" placeholder="..." /> um 23:30 Uhr sagt Clara zu Sofie: „Das Tiramisu war ein Traum! Mailst du mir morgen bitte das 
+        (12) <input type="text" class="cloze-input" data-answer="Rezept" placeholder="..." />?“
+      </p>
+    </section>
+
+    <!-- TEIL 2: WAS PASST NICHT? -->
+    <section class="card" id="teil-2">
+      <div class="section-header">
+        <h2>Teil 2: Wortschatz – Was passt nicht?</h2>
+        <span class="points-pill">4 Punkte</span>
+      </div>
+      <p class="instruction">Klicken Sie in jeder Zeile auf das Wort, das <strong>nicht</strong> in die Gruppe passt.</p>
+
+      <div class="odd-grid">
+        <div class="odd-row" data-answer="die Karaffe">
+          <span class="odd-label">a)</span>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">das Messer</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">die Gabel</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">die Karaffe</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">der Löffel</button>
+        </div>
+        <div class="odd-row" data-answer="der Topf">
+          <span class="odd-label">b)</span>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">scharf</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">süß</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">der Topf</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">sauer</button>
+        </div>
+        <div class="odd-row" data-answer="der Teller">
+          <span class="odd-label">c)</span>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">der Essig</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">das Öl</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">der Zucker</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">der Teller</button>
+        </div>
+        <div class="odd-row" data-answer="salzig">
+          <span class="odd-label">d)</span>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">die Tasse</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">salzig</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">das Glas</button>
+          <button type="button" class="odd-btn" onclick="selectOdd(this)">die Schüssel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEIL 3: GRAMMATIK PRONOMEN -->
+    <section class="card" id="teil-3">
+      <div class="section-header">
+        <h2>Teil 3: Grammatik – Stellung von Dativ und Akkusativ</h2>
+        <span class="points-pill">6 Punkte (1 Pkt. pro Satz)</span>
+      </div>
+      <p class="instruction">
+        Ersetzen Sie beide unterstrichenen Objekte durch Personalpronomen in der richtigen Reihenfolge 
+        (<em>Akkusativ vor Dativ!</em>).
+      </p>
+
+      <div class="q-item">
+        <strong>Beispiel:</strong> Gibst du <u>mir</u> bitte <u>den Pfeffer</u>? &rarr; Ja, ich gebe <strong>ihn dir</strong> sofort.
+      </div>
+
+      <div class="q-item">
+        1. Kannst du <u>deinem Bruder</u> bitte <u>die Gabel</u> geben?<br />
+        &rarr; Ja, ich gebe <input type="text" class="pronoun-input" data-answer="sie ihm" placeholder="Pronomen..." /> sofort.
+      </div>
+
+      <div class="q-item">
+        2. Hat Sofie <u>euch</u> <u>den Kuchen</u> mitgebracht?<br />
+        &rarr; Ja, sie hat <input type="text" class="pronoun-input" data-answer="ihn uns" placeholder="Pronomen..." /> mitgebracht.
+      </div>
+
+      <div class="q-item">
+        3. Mailst du <u>deinen Kolleginnen</u> morgen <u>das Rezept</u>?<br />
+        &rarr; Ja, ich maile <input type="text" class="pronoun-input" data-answer="es ihnen" placeholder="Pronomen..." /> gleich morgen früh.
+      </div>
+
+      <div class="q-item">
+        4. Zeigst du <u>mir</u> <u>die Urlaubsfotos</u>?<br />
+        &rarr; Klar, ich zeige <input type="text" class="pronoun-input" data-answer="sie dir" placeholder="Pronomen..." /> nach dem Essen.
+      </div>
+
+      <div class="q-item">
+        5. Leiht ihr <u>eurer Nachbarin</u> <u>das Auto</u>?<br />
+        &rarr; Ja, wir leihen <input type="text" class="pronoun-input" data-answer="es ihr" placeholder="Pronomen..." /> am Wochenende.
+      </div>
+
+      <div class="q-item">
+        6. Haben Sie <u>Herrn Weber</u> <u>die Einladung</u> schon geschickt?<br />
+        &rarr; Ja, ich habe <input type="text" class="pronoun-input" data-answer="sie ihm" placeholder="Pronomen..." /> gestern geschickt.
+      </div>
+    </section>
+
+    <!-- TEIL 4: GRAMMATIK SÄTZE BILDEN -->
+    <section class="card" id="teil-4">
+      <div class="section-header">
+        <h2>Teil 4: Grammatik – Sätze mit Dativ und Akkusativ</h2>
+        <span class="points-pill">5 Punkte</span>
+      </div>
+      <p class="instruction">
+        Schreiben Sie komplette Sätze im Präsens. Achten Sie auf die Artikel im Dativ (Person) und Akkusativ (Sache) sowie auf die Satzstellung (<em>Dativ vor Akkusativ</em>).
+      </p>
+
+      <div class="q-item">
+        1. der Kellner / bringen / die Gäste (Pl.) / das Essen<br />
+        <input type="text" class="sentence-input" data-answer="Der Kellner bringt den Gästen das Essen." placeholder="Satz schreiben..." />
+      </div>
+
+      <div class="q-item">
+        2. ich / schreiben / mein Chef / eine E-Mail<br />
+        <input type="text" class="sentence-input" data-answer="Ich schreibe meinem Chef eine E-Mail." placeholder="Satz schreiben..." />
+      </div>
+
+      <div class="q-item">
+        3. wir / schenken / unsere Kollegin / Blumen (Pl.)<br />
+        <input type="text" class="sentence-input" data-answer="Wir schenken unserer Kollegin Blumen." placeholder="Satz schreiben..." />
+      </div>
+
+      <div class="q-item">
+        4. du / empfehlen / dein Freund / ein Restaurant (?)<br />
+        <input type="text" class="sentence-input" data-answer="Empfiehlst du deinem Freund ein Restaurant?" placeholder="Frage schreiben..." />
+      </div>
+
+      <div class="q-item">
+        5. mein Vater / kochen / meine Schwester / eine Suppe<br />
+        <input type="text" class="sentence-input" data-answer="Mein Vater kocht meiner Schwester eine Suppe." placeholder="Satz schreiben..." />
+      </div>
+    </section>
+
+    <!-- TEIL 5: KOMMUNIKATION -->
+    <section class="card" id="teil-5">
+      <div class="section-header">
+        <h2>Teil 5: Kommunikation – Bei einer Einladung reagieren</h2>
+        <span class="points-pill">5 Punkte</span>
+      </div>
+      <p class="instruction">Wählen Sie für jede Situation die passende Reaktion aus.</p>
+
+      <div class="q-item">
+        1. <strong>Gastgeberin:</strong> „Schön, dass du da bist! Komm doch rein!“<br />
+        <strong>Gast:</strong> 
+        <select class="comm-select" data-answer="b">
+          <option value="">-- Bitte wählen --</option>
+          <option value="a">Nein danke, ich bin schon satt.</option>
+          <option value="b">Oh, danke! Vielen Dank für die Einladung!</option>
+          <option value="c">Ich muss jetzt leider gehen.</option>
+        </select>
+      </div>
+
+      <div class="q-item">
+        2. <strong>Gast:</strong> „Hier, ein kleines Geschenk für euch: Ich habe einen Kuchen gebacken.“<br />
+        <strong>Gastgeber:</strong> 
+        <select class="comm-select" data-answer="a">
+          <option value="">-- Bitte wählen --</option>
+          <option value="a">Ach, das ist aber nett! Der sieht ja super aus.</option>
+          <option value="b">Oh! Schade! Bleib doch noch ein bisschen!</option>
+          <option value="c">Nur ein Glas Wasser, bitte.</option>
+        </select>
+      </div>
+
+      <div class="q-item">
+        3. <strong>Gastgeber:</strong> „Es ist hoffentlich nicht zu scharf?“<br />
+        <strong>Gast:</strong> 
+        <select class="comm-select" data-answer="c">
+          <option value="">-- Bitte wählen --</option>
+          <option value="a">Und das nächste Mal kommt ihr zu mir, ja?</option>
+          <option value="b">Herzlich willkommen!</option>
+          <option value="c">Nein, gar nicht! Das Gemüse schmeckt ja wirklich super!</option>
+        </select>
+      </div>
+
+      <div class="q-item">
+        4. <strong>Gastgeberin:</strong> „Möchtest du noch etwas? Es ist noch viel da.“<br />
+        <strong>Gast:</strong> 
+        <select class="comm-select" data-answer="b">
+          <option value="">-- Bitte wählen --</option>
+          <option value="a">Vielen Dank für die Einladung!</option>
+          <option value="b">Nein, danke. Ich bin schon satt, aber es war sehr lecker!</option>
+          <option value="c">Weißwein oder Rotwein?</option>
+        </select>
+      </div>
+
+      <div class="q-item">
+        5. <strong>Gast:</strong> „Ich muss jetzt leider gehen. Ich habe morgen früh einen Termin.“<br />
+        <strong>Gastgeberin:</strong> 
+        <select class="comm-select" data-answer="a">
+          <option value="">-- Bitte wählen --</option>
+          <option value="a">Oh, wirklich? Schade! Aber schön, dass du da warst.</option>
+          <option value="b">Es ist hoffentlich nicht zu scharf?</option>
+          <option value="c">Ich habe euch etwas mitgebracht.</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="controls">
+      <button type="button" class="btn-primary" onclick="evaluateTest()">Test auswerten</button>
+      <button type="button" class="btn-secondary" onclick="resetTest()">Neu starten</button>
+    </div>
+
+    <div id="result-banner">
+      <h3 id="score-title"></h3>
+      <p id="score-feedback" style="margin: 0;"></p>
+    </div>
+  </div>
+
+  <script>
+    function toggleChip(chip) {
+      chip.classList.toggle("used");
+    }
+
+    function selectOdd(btn) {
+      const row = btn.parentElement;
+      row.querySelectorAll(".odd-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+    }
+
+    function normalizeText(str) {
+      return str.trim().replace(/\s+/g, " ");
+    }
+
+    function clearHints() {
+      document.querySelectorAll(".correction-hint").forEach(el => el.remove());
+    }
+
+    function addHint(targetEl, correctText) {
+      const hint = document.createElement("span");
+      hint.className = "correction-hint";
+      hint.textContent = "✓ " + correctText;
+      targetEl.insertAdjacentElement("afterend", hint);
+    }
+
+    function evaluateTest() {
+      clearHints();
+      let score = 0;
+      const total = 32;
+
+      // 1. Cloze test (12 pts)
+      document.querySelectorAll(".cloze-input").forEach(input => {
+        const expected = input.dataset.answer;
+        const actual = normalizeText(input.value);
+        input.classList.remove("correct", "incorrect");
+        if (actual.toLowerCase() === expected.toLowerCase()) {
+          input.classList.add("correct");
+          score++;
+        } else {
+          input.classList.add("incorrect");
+          addHint(input, expected);
+        }
+      });
+
+      // 2. Odd one out (4 pts)
+      document.querySelectorAll(".odd-row").forEach(row => {
+        const expected = row.dataset.answer;
+        const selectedBtn = row.querySelector(".odd-btn.selected");
+        row.querySelectorAll(".odd-btn").forEach(b => b.classList.remove("eval-correct", "eval-wrong"));
+
+        if (selectedBtn && selectedBtn.textContent.trim() === expected) {
+          selectedBtn.classList.add("eval-correct");
+          score++;
+        } else {
+          if (selectedBtn) selectedBtn.classList.add("eval-wrong");
+          row.querySelectorAll(".odd-btn").forEach(b => {
+            if (b.textContent.trim() === expected) b.classList.add("eval-correct");
+          });
+        }
+      });
+
+      // 3. Pronouns (6 pts)
+      document.querySelectorAll(".pronoun-input").forEach(input => {
+        const expected = input.dataset.answer;
+        const actual = normalizeText(input.value).toLowerCase();
+        input.classList.remove("correct", "incorrect");
+        if (actual === expected.toLowerCase()) {
+          input.classList.add("correct");
+          score++;
+        } else {
+          input.classList.add("incorrect");
+          addHint(input, expected);
+        }
+      });
+
+      // 4. Sentence construction (5 pts)
+      document.querySelectorAll(".sentence-input").forEach(input => {
+        const expected = input.dataset.answer;
+        const cleanExpected = expected.replace(/[.?!]$/, "").toLowerCase();
+        const cleanActual = normalizeText(input.value).replace(/[.?!]$/, "").toLowerCase();
+        input.classList.remove("correct", "incorrect");
+        if (cleanActual === cleanExpected) {
+          input.classList.add("correct");
+          score++;
+        } else {
+          input.classList.add("incorrect");
+          addHint(input, expected);
+        }
+      });
+
+      // 5. Communication (5 pts)
+      document.querySelectorAll(".comm-select").forEach(sel => {
+        const expected = sel.dataset.answer;
+        sel.classList.remove("correct", "incorrect");
+        if (sel.value === expected) {
+          sel.classList.add("correct");
+          score++;
+        } else {
+          sel.classList.add("incorrect");
+          const rightOption = sel.querySelector(`option[value="${expected}"]`).textContent;
+          addHint(sel, rightOption);
+        }
+      });
+
+      // Display summary
+      const banner = document.getElementById("result-banner");
+      const title = document.getElementById("score-title");
+      const feedback = document.getElementById("score-feedback");
+      const pct = Math.round((score / total) * 100);
+
+      banner.style.display = "block";
+      title.textContent = `Ergebnis: ${score} von ${total} Punkten (${pct} %)`;
+
+      if (pct >= 85) {
+        feedback.textContent = "Ausgezeichnet! Du beherrschst den Wortschatz und die Verben mit Dativ und Akkusativ schon sehr sicher.";
+      } else if (pct >= 60) {
+        feedback.textContent = "Gut gemacht! Schau dir die markierten Korrekturen noch einmal an – besonders die Pronomen-Reihenfolge (Akkusativ vor Dativ).";
+      } else {
+        feedback.textContent = "Guter Anfang! Wiederhole noch einmal die Artikel im Dativ/Akkusativ und versuche den Test danach erneut.";
+      }
+
+      banner.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function resetTest() {
+      clearHints();
+      document.querySelectorAll("input[type='text']").forEach(i => {
+        i.value = "";
+        i.classList.remove("correct", "incorrect");
+      });
+      document.querySelectorAll("select").forEach(s => {
+        s.value = "";
+        s.classList.remove("correct", "incorrect");
+      });
+      document.querySelectorAll(".odd-btn").forEach(b => {
+        b.classList.remove("selected", "eval-correct", "eval-wrong");
+      });
+      document.querySelectorAll(".word-chip").forEach(c => c.classList.remove("used"));
+      document.getElementById("result-banner").style.display = "none";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
