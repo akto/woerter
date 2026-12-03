@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Momente A2.2 – Lektion 15: Interaktiver Test</title>
+  <style>
+    :root {
+      --primary: #5e3a73;
+      --accent: #9b6bb5;
+      --accent-light: #f6effa;
+      --bg: #f8f6fa;
+      --card: #ffffff;
+      --text: #22222b;
+      --muted: #5a5a6e;
+      --border: #e2dce8;
+      --success: #1b7a43;
+      --success-bg: #e6f6ec;
+      --error: #c92a2a;
+      --error-bg: #fff5f5;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 60px;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      padding: 28px 32px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(94, 58, 115, 0.18);
+    }
+
+    header .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.75rem;
+    }
+
+    header p {
+      margin: 0;
+      opacity: 0.94;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px 28px;
+      margin-bottom: 22px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--accent-light);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+
+    .points-pill {
+      background: var(--accent-light);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .instruction {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 0;
+      margin-bottom: 16px;
+    }
+
+    /* Word Bank */
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--accent-light);
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      border: 1px dashed var(--accent);
+    }
+
+    .word-chip {
+      background: white;
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .word-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .word-chip.used {
+      text-decoration: line-through;
+      opacity: 0.5;
+      background: #e4e7eb;
+    }
+
+    /* Inputs */
+    input[type="text"], select {
+      border: 1.5px solid #cbd2d9;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(155, 107, 181, 0.18);
+    }
+
+    .cloze-input {
+      width: 145px;
+      margin: 2px 3px;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .synonym-input {
+      width: 160px;
+      margin-left: 6px;
+    }
+
+    .adj-input {
+      width: 48px;
+      padding: 2px 4px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .wordform-input {
+      width: 130px;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .correct {
+      border-color: var(--success) !important;
+      background-color: var(--success-bg) !important;
+      color: var(--success) !important;
+      font-weight: 600;
+    }
+
+    .incorrect {
+      border-color: var(--error) !important;
+      background-color: var(--error-bg) !important;
+      color: var(--error) !important;
+    }
+
+    .correction-hint {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--success);
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    /* Question lists */
+    .q-item {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f0edf5;
+    }
+
+    .q-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .syn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .syn-box {
+      background: #faf8fc;
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 8px;
+    }
+
+    /* Controls & Scoreboard */
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button.btn-primary:hover {
+      background: #482b59;
+    }
+
+    button.btn-secondary {
+      background: white;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button.btn-secondary:hover {
+      background: var(--accent-light);
+    }
+
+    #result-banner {
+      display: none;
+      margin-top: 22px;
+      padding: 20px 24px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 2px solid var(--primary);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    #result-banner h3 {
+      margin: 0 0 6px;
+      color: var(--primary);
+      font-size: 1.3rem;
+    }
+
+    @media (max-width: 600px) {
+      .card { padding: 18px 16px; }
+      header { padding: 22px 20px; }
+      .cloze-input { width: 125px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Momente A2.2 • Modul 5 • Lektion 15</div>
+      <h1>Ich drück' die Daumen!</h1>
+      <p>Interaktiver Lernfortschrittstest: Arbeitsalltag, Adjektivdeklination nach indefinitem Artikel &amp; Ratschläge geben</p>
+    </header>
+
+    <!-- TEIL 1: WORTSCHATZ LÜCKENTEXT -->
+    <section class="card" id="teil-1">
+      <div class="section-header">
+        <h2>Teil 1: Wortschatz – Tariqs erster Tag im Ingenieurbüro</h2>
+        <span class="points-pill">10 Punkte</span>
+      </div>
+      <p class="instruction">
+        Lesen Sie den Text über Tariqs ersten Arbeitstag und ergänzen Sie die Wörter aus dem Kasten.
+        <em>(Tipp: Klicken Sie auf ein Wort im Kasten, um es als benutzt zu markieren.)</em>
+      </p>
+
+      <div class="word-bank">
+        <span class="word-chip" onclick="toggleChip(this)">Abteilung</span>
+        <span class="word-chip" onclick="toggleChip(this)">Anzug</span>
+        <span class="word-chip" onclick="toggleChip(this)">Empfang</span>
+        <span class="word-chip" onclick="toggleChip(this)">Feierabend</span>
+        <span class="word-chip" onclick="toggleChip(this)">Gehalt</span>
+        <span class="word-chip" onclick="toggleChip(this)">Hausmeister</span>
+        <span class="word-chip" onclick="toggleChip(this)">Kantine</span>
+        <span class="word-chip" onclick="toggleChip(this)">Kopierer</span>
+        <span class="word-chip" onclick="toggleChip(this)">Teeküche</span>
+        <span class="word-chip" onclick="toggleChip(this)">Vollzeit</span>
+      </div>
+
+      <p style="line-height: 2.2;">
+        Heute fängt Tariq seine neue Stelle an. Er arbeitet ab jetzt 
+        (1) <input type="text" class="cloze-input" data-answer="Vollzeit" placeholder="..." />, 40 Stunden pro Woche. Am Morgen zieht er ein weißes Hemd und seinen besten 
+        (2) <input type="text" class="cloze-input" data-answer="Anzug" placeholder="..." /> an, aber ohne Krawatte.
+        <br /><br />
+        Pünktlich um 8:30 Uhr meldet er sich am 
+        (3) <input type="text" class="cloze-input" data-answer="Empfang" placeholder="..." />. Dort wartet schon seine Teamleiterin Frau Berger. Sie zeigt ihm zuerst die ganze 
+        (4) <input type="text" class="cloze-input" data-answer="Abteilung" placeholder="..." /> und erklärt ihm, wie der große 
+        (5) <input type="text" class="cloze-input" data-answer="Kopierer" placeholder="..." /> auf dem Flur funktioniert. Danach gehen sie kurz in die 
+        (6) <input type="text" class="cloze-input" data-answer="Teeküche" placeholder="..." />, wo Tariq sich einen Kaffee macht und den netten 
+        (7) <input type="text" class="cloze-input" data-answer="Hausmeister" placeholder="..." /> kennenlernt.
+        <br /><br />
+        Mittags essen alle Kollegen gemeinsam in der 
+        (8) <input type="text" class="cloze-input" data-answer="Kantine" placeholder="..." />. Tariq stellt viele Fragen zu seinen Projekten, aber über Themen wie Urlaub und 
+        (9) <input type="text" class="cloze-input" data-answer="Gehalt" placeholder="..." /> spricht er am ersten Tag natürlich noch nicht. Um 17:00 Uhr macht Tariq glücklich 
+        (10) <input type="text" class="cloze-input" data-answer="Feierabend" placeholder="..." /> – der Start war ein voller Erfolg!
+      </p>
+    </section>
+
+    <!-- TEIL 2: SYNONYME & WORTBILDUNG -->
+    <section class="card" id="teil-2">
+      <div class="section-header">
+        <h2>Teil 2: Wortschatz &amp; Wortbildung – Synonyme und Adjektive auf -ig</h2>
+        <span class="points-pill">7 Punkte</span>
+      </div>
+      <p class="instruction">
+        <strong>A)</strong> Wie kann man noch sagen? Ergänzen Sie das passende Synonym <strong>mit Artikel</strong> (der / die / das).
+      </p>
+
+      <div class="syn-grid" style="margin-bottom: 20px;">
+        <div class="syn-box">
+          1. der Aufzug = <input type="text" class="synonym-input" data-answer="der Lift" placeholder="Artikel + Wort" />
+        </div>
+        <div class="syn-box">
+          2. die Rezeption = <input type="text" class="synonym-input" data-answer="der Empfang" placeholder="Artikel + Wort" />
+        </div>
+        <div class="syn-box">
+          3. die Ferien = <input type="text" class="synonym-input" data-answer="der Urlaub" placeholder="Artikel + Wort" />
+        </div>
+        <div class="syn-box">
+          4. der Lohn = <input type="text" class="synonym-input" data-answer="das Gehalt" placeholder="Artikel + Wort" />
+        </div>
+      </div>
+
+      <p class="instruction">
+        <strong>B)</strong> Bilden Sie aus den Nomen Adjektive mit <strong>-ig</strong> und ergänzen Sie die Sätze.
+      </p>
+
+      <div class="q-item">
+        5. <em>(die Vorsicht)</em>: Seien Sie am ersten Tag besser erst einmal <input type="text" class="wordform-input" data-answer="vorsichtig" placeholder="..." /> mit Fragen zum Gehalt.
+      </div>
+      <div class="q-item">
+        6. <em>(der Stress)</em>: Der erste Arbeitstag ist für viele Menschen ein ziemlich <input type="text" class="wordform-input" data-answer="stressiger" placeholder="..." /> Moment. <em>(Mask. Nom. nach „ein“!)</em>
+      </div>
+      <div class="q-item">
+        7. <em>(die Ruhe)</em>: Ich suche ein <input type="text" class="wordform-input" data-answer="ruhiges" placeholder="..." /> Büro, damit ich mich gut konzentrieren kann. <em>(Neut. Akk. nach „ein“!)</em>
+      </div>
+    </section>
+
+    <!-- TEIL 3: GRAMMATIK ADJEKTIVDEKLINATION -->
+    <section class="card" id="teil-3">
+      <div class="section-header">
+        <h2>Teil 3: Grammatik – Adjektivdeklination (indefinit, negativ, possessiv)</h2>
+        <span class="points-pill">10 Punkte</span>
+      </div>
+      <p class="instruction">
+        Ergänzen Sie die richtige Adjektivendung: <strong>-e</strong>, <strong>-en</strong>, <strong>-er</strong> oder <strong>-es</strong>.
+      </p>
+
+      <div class="q-item">
+        1. Für den ersten Tag reicht ein hübsch<input type="text" class="adj-input" data-answer="es" maxlength="2" /> Hemd oder eine elegant<input type="text" class="adj-input" data-answer="e" maxlength="2" /> Bluse.
+      </div>
+
+      <div class="q-item">
+        2. Ein teur<input type="text" class="adj-input" data-answer="er" maxlength="2" /> Anzug ist in unserer Firma nicht nötig, aber wir haben keine langweilig<input type="text" class="adj-input" data-answer="en" maxlength="2" /> Aufgaben!
+      </div>
+
+      <div class="q-item">
+        3. Mit einem freundlich<input type="text" class="adj-input" data-answer="en" maxlength="2" /> Lächeln knüpft man schnell gut<input type="text" class="adj-input" data-answer="e" maxlength="2" /> Kontakte im neuen Team.
+      </div>
+
+      <div class="q-item">
+        4. Ich habe gestern einen neu<input type="text" class="adj-input" data-answer="en" maxlength="2" /> Kollegen kennengelernt und schon eine halb<input type="text" class="adj-input" data-answer="e" maxlength="2" /> Stunde mit ihm gesprochen.
+      </div>
+
+      <div class="q-item">
+        5. Meine neu<input type="text" class="adj-input" data-answer="en" maxlength="2" /> Kolleginnen helfen mir bei einer schwierig<input type="text" class="adj-input" data-answer="en" maxlength="2" /> Präsentation.
+      </div>
+    </section>
+
+    <!-- TEIL 4: KOMMUNIKATION -->
+    <section class="card" id="teil-4">
+      <div class="section-header">
+        <h2>Teil 4: Kommunikation – Um Rat bitten, Rat geben &amp; Glück wünschen</h2>
+        <span class="points-pill">5 Punkte</span>
+      </div>
+      <p class="instruction">Wählen Sie für jede Lücke im Chat zwischen Milan und seiner Schwester die passende Formulierung.</p>
+
+      <div class="q-item">
+        <strong>Milan:</strong> Hallo Mirjana! 
+        <select class="comm-select" data-answer="a">
+          <option value="">-- (1) Bitte wählen --</option>
+          <option value="a">Ich hab' da noch eine Frage:</option>
+          <option value="b">Du hast mir echt geholfen!</option>
+          <option value="c">Ich drück' die Daumen!</option>
+        </select>
+        Morgen ist mein Vorstellungsgespräch.
+      </div>
+
+      <div class="q-item">
+        <strong>Milan:</strong> 
+        <select class="comm-select" data-answer="b">
+          <option value="">-- (2) Bitte wählen --</option>
+          <option value="a">Wahrscheinlich hast du recht.</option>
+          <option value="b">Ich bin nicht sicher, ob ich eine Krawatte anziehen soll. Wie siehst du das?</option>
+          <option value="c">Dann ganz viel Erfolg!</option>
+        </select>
+      </div>
+
+      <div class="q-item">
+        <strong>Mirjana:</strong> 
+        <select class="comm-select" data-answer="c">
+          <option value="">-- (3) Bitte wählen --</option>
+          <option value="a">Okay, danke für den Tipp!</option>
+          <option value="b">Ich weiß nicht so genau, ob...</option>
+          <option value="c">Ich würd' sagen, dass ein Hemd ohne Krawatte besser ist.</option>
+        </select>
+      </div>
+
+      <div class="q-item">
+        <strong>Milan:</strong> 
+        <select class="comm-select" data-answer="a">
+          <option value="">-- (4) Bitte wählen --</option>
+          <option value="a">Wahrscheinlich hast du recht. Danke für den Tipp!</option>
+          <option value="b">Vielleicht ist es besser, wenn...</option>
+          <option value="c">Was meinst du?</option>
+        </select>
+      </div>
+
+      <div class="q-item">
+        <strong>Mirjana:</strong> Sehr gern! 
+        <select class="comm-select" data-answer="b">
+          <option value="">-- (5) Bitte wählen --</option>
+          <option value="a">Ich hab' da noch eine Frage.</option>
+          <option value="b">Dann ganz viel Erfolg morgen! Ich drück' die Daumen!</option>
+          <option value="c">Du hast mir echt geholfen.</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="controls">
+      <button type="button" class="btn-primary" onclick="evaluateTest()">Test auswerten</button>
+      <button type="button" class="btn-secondary" onclick="resetTest()">Neu starten</button>
+    </div>
+
+    <div id="result-banner">
+      <h3 id="score-title"></h3>
+      <p id="score-feedback" style="margin: 0;"></p>
+    </div>
+  </div>
+
+  <script>
+    function toggleChip(chip) {
+      chip.classList.toggle("used");
+    }
+
+    function normalizeText(str) {
+      return str.trim().replace(/\s+/g, " ");
+    }
+
+    function clearHints() {
+      document.querySelectorAll(".correction-hint").forEach(el => el.remove());
+    }
+
+    function addHint(targetEl, correctText) {
+      const hint = document.createElement("span");
+      hint.className = "correction-hint";
+      hint.textContent = "✓ " + correctText;
+      targetEl.insertAdjacentElement("afterend", hint);
+    }
+
+    function evaluateTest() {
+      clearHints();
+      let score = 0;
+      const total = 32;
+
+      // 1. Cloze test (10 pts)
+      document.querySelectorAll(".cloze-input").forEach(input => {
+        const expected = input.dataset.answer;
+        const actual = normalizeText(input.value);
+        input.classList.remove("correct", "incorrect");
+        if (actual.toLowerCase() === expected.toLowerCase()) {
+          input.classList.add("correct");
+          score++;
+        } else {
+          input.classList.add("incorrect");
+          addHint(input, expected);
+        }
+      });
+
+      // 2A. Synonyms (4 pts)
+      document.querySelectorAll(".synonym-input").forEach(input => {
+        const expected = input.dataset.answer;
+        const actual = normalizeText(input.value);
+        input.classList.remove("correct", "incorrect");
+        if (actual.toLowerCase() === expected.toLowerCase()) {
+          input.classList.add("correct");
+          score++;
+        } else {
+          input.classList.add("incorrect");
+          addHint(input, expected);
+        }
+      });
+
+      // 2B. Word formation -ig (3 pts)
+      document.querySelectorAll(".wordform-input").forEach(input => {
+        const expected = input.dataset.answer;
+        const actual = normalizeText(input.value);
+        input.classList.remove("correct", "incorrect");
+        if (actual.toLowerCase() === expected.toLowerCase()) {
+          input.classList.add("correct");
+          score++;
+        } else {
+          input.classList.add("incorrect");
+          addHint(input, expected);
+        }
+      });
+
+      // 3. Adjective endings (10 pts)
+      document.querySelectorAll(".adj-input").forEach(input => {
+        const expected = input.dataset.answer;
+        const actual = normalizeText(input.value).toLowerCase();
+        input.classList.remove("correct", "incorrect");
+        if (actual === expected.toLowerCase()) {
+          input.classList.add("correct");
+          score++;
+        } else {
+          input.classList.add("incorrect");
+          addHint(input, "-" + expected);
+        }
+      });
+
+      // 4. Communication (5 pts)
+      document.querySelectorAll(".comm-select").forEach(sel => {
+        const expected = sel.dataset.answer;
+        sel.classList.remove("correct", "incorrect");
+        if (sel.value === expected) {
+          sel.classList.add("correct");
+          score++;
+        } else {
+          sel.classList.add("incorrect");
+          const rightOption = sel.querySelector(`option[value="${expected}"]`).textContent;
+          addHint(sel, rightOption);
+        }
+      });
+
+      // Display summary
+      const banner = document.getElementById("result-banner");
+      const title = document.getElementById("score-title");
+      const feedback = document.getElementById("score-feedback");
+      const pct = Math.round((score / total) * 100);
+
+      banner.style.display = "block";
+      title.textContent = `Ergebnis: ${score} von ${total} Punkten (${pct} %)`;
+
+      if (pct >= 85) {
+        feedback.textContent = "Fantastisch! Du hast Modul 5 (Lektionen 13–15) erfolgreich gemeistert und bist bereit für den ersten Arbeitstag auf Deutsch!";
+      } else if (pct >= 60) {
+        feedback.textContent = "Gut gemacht! Achte bei der Adjektivdeklination besonders auf Nominativ Maskulin (-er) und Neutral (-es) nach „ein“.";
+      } else {
+        feedback.textContent = "Weiter üben! Schau dir die Tabelle zur Adjektivdeklination nach dem unbestimmten Artikel noch einmal an und starte den Test neu.";
+      }
+
+      banner.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function resetTest() {
+      clearHints();
+      document.querySelectorAll("input[type='text']").forEach(i => {
+        i.value = "";
+        i.classList.remove("correct", "incorrect");
+      });
+      document.querySelectorAll("select").forEach(s => {
+        s.value = "";
+        s.classList.remove("correct", "incorrect");
+      });
+      document.querySelectorAll(".word-chip").forEach(c => c.classList.remove("used"));
+      document.getElementById("result-banner").style.display = "none";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
